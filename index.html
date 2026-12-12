@@ -71,26 +71,34 @@
             padding: 0;
             width: 100%;
             min-height: 100vh;
-            min-height: 100lvh;
+            min-height: calc(100lvh + env(safe-area-inset-bottom, 0px));
             background-color: #000;
-            background-image: url('assets/000001.webp');
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
             overscroll-behavior: none;
         }
 
         body {
+            position: relative;
             margin: 0;
             padding: 0;
             width: 100%;
             min-height: 100vh;
-            min-height: 100lvh;
+            min-height: calc(100lvh + env(safe-area-inset-bottom, 0px));
             background-color: transparent;
             color: var(--interface-color);
             font-family: 'Inter', sans-serif;
             font-weight: 300;
             overscroll-behavior: none;
+        }
+
+        .bg-layer {
+            position: absolute;
+            inset: 0;
+            background-image: url('assets/000001.webp');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            z-index: -2;
+            pointer-events: none;
         }
 
         #loading-screen {
@@ -278,7 +286,7 @@
 
         @media (max-width: 850px) and (orientation: portrait) {
             :root { --spacing: 15px; --photo-gap: 10px; }
-            html { background-image: url('assets/bg-portrait.jpg'); }
+            .bg-layer { background-image: url('assets/bg-portrait.jpg'); }
             nav { flex-direction: row; align-items: flex-start; gap: 11px; }
             .logo { font-size: 1.3rem; }
             .menu-container.show { margin-top: 5px; }
@@ -313,6 +321,8 @@
     <div id="loading-screen">
         <div class="loading-logo">RELOAD A ROLL...</div>
     </div>
+
+    <div class="bg-layer"></div>
 
     <nav>
         <h1 class="logo" data-action="toggle-menu" role="button" tabindex="0" aria-expanded="false" aria-controls="dropdown-menu">JUNG DAUN</h1>
