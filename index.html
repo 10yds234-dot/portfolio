@@ -71,9 +71,10 @@
             padding: 0;
             width: 100%;
             min-height: 100vh;
-            min-height: calc(100lvh + env(safe-area-inset-bottom, 0px));
+            min-height: 100lvh;
             background-color: #000;
             overscroll-behavior: none;
+            touch-action: pinch-zoom;
         }
 
         body {
@@ -82,12 +83,13 @@
             padding: 0;
             width: 100%;
             min-height: 100vh;
-            min-height: calc(100lvh + env(safe-area-inset-bottom, 0px));
+            min-height: 100lvh;
             background-color: transparent;
             color: var(--interface-color);
             font-family: 'Inter', sans-serif;
             font-weight: 300;
             overscroll-behavior: none;
+            touch-action: pinch-zoom;
         }
 
         .bg-layer {
@@ -153,7 +155,7 @@
 
         .masonry-container, #lightbox {
             overscroll-behavior-x: none;
-            touch-action: pan-y pinch-zoom;
+            touch-action: pinch-zoom;
         }
 
         .slider-viewport {
@@ -165,6 +167,7 @@
             height: 100dvh;
             overflow: hidden;
             overscroll-behavior-x: none;
+            touch-action: pinch-zoom;
         }
 
         img {
@@ -697,6 +700,9 @@
                 window.addEventListener('mouseup', dragEnd);
                 window.addEventListener('touchstart', dragStart, { passive: true });
                 window.addEventListener('touchend', dragEnd, { passive: true });
+                document.addEventListener('touchmove', (e) => {
+                    if (e.touches.length === 1) e.preventDefault();
+                }, { passive: false });
 
                 document.getElementById('lb-prev-btn').addEventListener('click', (e) => { e.stopPropagation(); changeLbImg(-1); });
                 document.getElementById('lb-next-btn').addEventListener('click', (e) => { e.stopPropagation(); changeLbImg(1); });
