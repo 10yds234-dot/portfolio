@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="is-loading">
 
 <head>
     <meta charset="UTF-8">
@@ -103,6 +103,11 @@
             pointer-events: none;
         }
 
+        html.is-loading {
+            background-color: #000 !important;
+            background-image: none !important;
+        }
+
         #loading-screen {
             position: fixed;
             top: 0;
@@ -133,6 +138,7 @@
         #loading-screen.fade-out {
             opacity: 0;
             visibility: hidden;
+            pointer-events: none;
         }
 
         :root {
@@ -253,7 +259,7 @@
         .dot.active { background-color: #fff; opacity: 0.9; transform: scale(1.2); }
 
         #lightbox { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; height: 100dvh; background: transparent; display: none; justify-content: center; align-items: center; z-index: 3000; opacity: 0; transition: opacity 0.5s; cursor: pointer; }
-        #lightbox::before { content: ''; position: fixed; top: calc(-1 * env(safe-area-inset-top, 0px)); left: 0; width: 100vw; height: calc(100vh + env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px)); height: calc(100lvh + env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px)); background: rgba(0, 0, 0, 0.95); z-index: -1; pointer-events: none; }
+        #lightbox::before { content: ''; position: absolute; top: -150px; left: -100px; right: -100px; bottom: -200px; background: rgba(0, 0, 0, 0.95); z-index: -1; pointer-events: none; }
         #lightbox.show { display: flex; opacity: 1; }
         #lightbox-img { max-width: 90%; max-height: 90vh; max-height: 90dvh; object-fit: contain; z-index: 3050; transition: opacity 0.4s ease; }
 
@@ -290,8 +296,7 @@
         @media (max-width: 850px) and (orientation: portrait) {
             :root { --spacing: 15px; --photo-gap: 10px; }
             html {
-                min-height: calc(100vh + 160px);
-                min-height: calc(100lvh + 160px);
+                min-height: calc(var(--full-h, 100lvh) + 160px);
                 background-color: #0a0f0c;
                 background-image: url('assets/bg-portrait.jpg?v=3');
                 background-size: cover;
@@ -299,8 +304,7 @@
                 background-repeat: no-repeat;
             }
             body {
-                min-height: calc(100vh + 160px);
-                min-height: calc(100lvh + 160px);
+                min-height: calc(var(--full-h, 100lvh) + 160px);
             }
             .bg-layer {
                 position: absolute;
@@ -308,11 +312,26 @@
                 left: 0;
                 right: 0;
                 bottom: auto;
-                height: calc(100vh + 300px);
-                height: calc(100lvh + 300px);
+                height: calc(var(--full-h, 100lvh) + 300px);
                 background-image: url('assets/bg-portrait.jpg?v=3');
                 background-size: cover;
                 background-position: center;
+            }
+            #loading-screen {
+                position: absolute;
+                top: -120px;
+                left: 0;
+                right: 0;
+                bottom: auto;
+                width: auto;
+                height: calc(var(--full-h, 100lvh) + 300px);
+            }
+            .loading-logo {
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                white-space: nowrap;
             }
             nav { flex-direction: row; align-items: flex-start; gap: 11px; }
             .logo { font-size: 1.3rem; }
@@ -327,6 +346,30 @@
 
         @media (max-width: 950px) and (max-height: 500px) and (orientation: landscape) {
             :root { --spacing: 12px; --photo-gap: 8px; }
+            html {
+                background-color: #0a0f0c;
+                background-image: url('assets/000001.webp');
+                background-size: cover;
+                background-position: center;
+                background-repeat: no-repeat;
+            }
+            .bg-layer {
+                position: fixed;
+                top: -60px;
+                left: -100px;
+                right: -100px;
+                bottom: -100px;
+                height: auto;
+                background-image: url('assets/000001.webp');
+            }
+            #loading-screen {
+                top: -60px;
+                left: -100px;
+                right: -100px;
+                bottom: -100px;
+                width: auto;
+                height: auto;
+            }
             .menu-content { font-size: 0.7rem; line-height: 1.4; }
             .menu-label { font-size: 0.6rem; }
             .series-section { height: 100%; width: 100vw; display: flex; align-items: center; justify-content: center; }
@@ -760,12 +803,56 @@
                 });
             }
 
+            function syncViewportMetrics() {
+                const isPortrait = window.matchMedia('(orientation: portrait)').matches;
+                const shortSide = Math.min(window.screen.width, window.screen.height);
+                const longSide = Math.max(window.screen.width, window.screen.height);
+                const fullH = isPortrait ? longSide : shortSide;
+                document.documentElement.style.setProperty('--full-h', `${fullH}px`);
+                if (window.scrollX !== 0 || window.scrollY !== 0) {
+                    window.scrollTo(0, 0);
+                }
+            }
+
+            let orientationTimers = [];
+            function handleOrientationReset() {
+                orientationTimers.forEach(clearTimeout);
+                orientationTimers = [];
+
+                const applyReset = () => {
+                    syncViewportMetrics();
+                    const bg = document.querySelector('.bg-layer');
+                    if (bg) {
+                        bg.style.display = 'none';
+                        void bg.offsetHeight;
+                        bg.style.display = '';
+                    }
+                    window.scrollTo(0, 0);
+                };
+
+                applyReset();
+                orientationTimers.push(setTimeout(applyReset, 150));
+                orientationTimers.push(setTimeout(applyReset, 400));
+            }
+
+            syncViewportMetrics();
+            window.addEventListener('orientationchange', handleOrientationReset);
+            if (window.screen && window.screen.orientation) {
+                window.screen.orientation.addEventListener('change', handleOrientationReset);
+            }
+            window.addEventListener('resize', syncViewportMetrics);
+            if (window.visualViewport) {
+                window.visualViewport.addEventListener('resize', syncViewportMetrics);
+            }
+
             initGallery();
             bindEvents();
 
             window.addEventListener('load', () => {
+                syncViewportMetrics();
                 const loader = document.getElementById('loading-screen');
                 setTimeout(() => {
+                    document.documentElement.classList.remove('is-loading');
                     loader.classList.add('fade-out');
                     preloadSlide(CONFIG.PRELOAD.NEXT_SLIDE);
                     preloadFullSlide(0);
